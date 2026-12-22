@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Link detail · Outreach Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="rpage" class="rpage" hidden>
+  <div class="topbar">
+    <div class="brand"><div class="mark">B</div><div><div class="bt">Link detail</div><div class="bs">Outreach Studio</div></div></div>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost btn-sm" href="/">‹ Back to ledger</a>
+  </div>
+
+  <div class="rhead glass">
+    <div class="eyebrow">// backlink</div>
+    <h1 id="rTitle">—</h1>
+    <div class="rsub">
+      <a id="rVisit" class="btn btn-ghost btn-sm" target="_blank" rel="noopener" hidden>Visit site ↗</a>
+      <a id="rEditLink" class="btn btn-primary btn-sm" href="#" hidden>Edit all fields</a>
+      <span id="rMeta" class="rmeta"></span>
+    </div>
+    <div class="rmetrics" id="rMetrics"></div>
+  </div>
+
+  <div class="rusage glass">
+    <div class="rusage-head">
+      <div>
+        <div class="eyebrow">// client usage</div>
+        <h2>Which clients used this link</h2>
+        <p class="lead" id="rUsageLead">Every time this backlink was sold to a client — who, how much, placed by whom, and the live URL.</p>
+      </div>
+      <button class="btn btn-accent btn-sm" id="rAddBtn" hidden>+ Record a use</button>
+    </div>
+
+    <form class="useform glass" id="rUseForm" hidden>
+      <div class="grid">
+        <div class="f"><label>Client *</label><input class="inp" id="u_client" placeholder="Client name"></div>
+        <div class="f"><label>Cost</label><input class="inp" id="u_cost" type="number" min="0" placeholder="e.g. 250"></div>
+        <div class="f"><label>Currency</label>
+          <select class="sel" id="u_cur"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>AED</option></select>
+        </div>
+        <div class="f"><label>Placed by</label><input class="inp" id="u_by" placeholder="Defaults to you"></div>
+        <div class="f"><label>Date used</label><input class="inp" id="u_date" type="date"></div>
+        <div class="f full"><label>Live URL (where it went live)</label><input class="inp" id="u_url" placeholder="https://site.com/article-with-the-link"></div>
+      </div>
+      <div class="useform-actions">
+        <button class="btn btn-accent btn-sm" type="submit">Save use</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="rUseCancel">Cancel</button>
+      </div>
+    </form>
+
+    <div class="usage-search" id="rUseSearchWrap" hidden>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input class="inp" id="rUseSearch" type="search" placeholder="Search client, placed by, or live URL…">
+    </div>
+
+    <div class="tablewrap" style="padding:0;border:none;box-shadow:none">
+      <div class="scroll"><table><thead><tr>
+        <th class="nosort">Client</th><th class="nosort">Cost</th><th class="nosort">Placed by</th>
+        <th class="nosort">Live URL</th><th class="nosort">Date</th><th class="nosort"></th>
+      </tr></thead><tbody id="rUseRows"></tbody></table></div>
+      <div class="empty" id="rUseEmpty" hidden><div class="big">Not used by any client yet</div><div>Record the first use above.</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="rLoading" class="rloading">Loading…</div>
+<div id="toasts"></div>
+<script src="/record.js"></script>
+</body>
+</html>

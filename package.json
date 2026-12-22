@@ -1,0 +1,23 @@
+{
+  "name": "outreach-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backlink & guest-post outreach database with role-based access, guided discovery, and dev export.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed/seed.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20 <25"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.2.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outreach Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+ <div class="login-shell">
+  <div class="login-aside" aria-hidden="true">
+    <div class="la-mark">B</div>
+    <div class="la-quote">“A backlink is a vote. We keep the ledger.”</div>
+    <div class="la-meta">Outreach Studio — internal link-building desk</div>
+    <ul class="la-list">
+      <li>Every link, every client that used it</li>
+      <li>DA / DR / traffic, kept exact</li>
+      <li>Role-aware: associate · admin · superadmin · dev</li>
+    </ul>
+  </div>
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="eyebrow">// secure workspace</div>
+    <h1>Sign in.</h1>
+    <p class="sub">Enter your workspace credentials to continue.</p>
+    <div class="field"><label for="u">User ID</label><input class="inp" id="u" type="text" autocomplete="username" placeholder="admin"></div>
+    <div class="field"><label for="p">Password</label><input class="inp" id="p" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn btn-accent btn-wide" type="submit">Sign in →</button>
+    <div class="err" id="loginErr"></div>
+    <div class="hint" id="loginHint">
+      Starter accounts (change after first login):<br>
+      <b>associate</b>/associate123 · <b>admin</b>/admin123<br>
+      <b>superadmin</b>/super123 · <b>dev</b>/dev123
+    </div>
+  </form>
+ </div>
+</div>
+
+<!-- APP -->
+<div id="app" hidden>
+  <div class="topbar">
+    <div class="brand"><div class="mark">B</div><div><div class="bt">Outreach Studio</div><div class="bs">Backlink &amp; guest-post database</div></div></div>
+    <div class="spacer"></div>
+    <div class="curtoggle" id="curToggle" title="Display currency (live rate)">
+      <span class="cur-k">Currency</span>
+      <select class="sel cur-sel" id="curSel">
+        <option value="USD">USD $</option><option value="EUR">EUR €</option>
+        <option value="GBP">GBP £</option><option value="INR">INR ₹</option><option value="AED">AED</option>
+      </select>
+      <span class="cur-rate" id="curRate"></span>
+    </div>
+    <span class="whoami" id="whoami"></span>
+    <span class="rolebadge" id="roleBadge"></span>
+    <button class="btn btn-accent btn-sm" id="addBtn" hidden>Add link</button>
+    <button class="btn btn-ghost btn-sm" id="exportBtn" hidden>Export all ↓</button>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab act" id="tabHome" data-tab="home">Home</button>
+    <button class="tab" id="tabAll" data-tab="all">Detailed data</button>
+    <button class="tab" id="tabPay" data-tab="pay">Payments</button>
+    <span class="tabs-rule"></span>
+  </div>
+
+  <!-- ============ HOME TAB ============ -->
+  <section id="viewHome">
+    <!-- Consolidated dashboard -->
+    <div class="dash">
+      <div class="kpis" id="kpis"></div>
+      <div class="breakdowns" id="breakdowns"></div>
+    </div>
+
+    <!-- Search panel -->
+    <div class="query glass">
+      <div class="eyebrow">// search the ledger</div>
+      <h2>Find a client, website or link</h2>
+      <p class="lead">Filter by anything — then press <b>Show matches</b>. Budget is read in the currency shown top-right.</p>
+      <div class="qgrid">
+        <div class="qblock">
+          <label class="ql">Keyword (client, website, source)</label>
+          <input class="inp" id="qKeyword" type="text" placeholder="Search…">
+        </div>
+        <div class="qblock">
+          <label class="ql">Category</label>
+          <select class="sel" id="qCategory"><option value="">Any category</option></select>
+        </div>
+        <div class="qblock">
+          <label class="ql">Follow attribute</label>
+          <div class="chips" id="qDofollow">
+            <button type="button" class="chipbtn act" data-v="">Any</button>
+            <button type="button" class="chipbtn" data-v="Do-Follow">Do-Follow</button>
+            <button type="button" class="chipbtn" data-v="No-Follow">No-Follow</button>
+          </div>
+        </div>
+        <div class="qblock">
+          <label class="ql">Source</label>
+          <select class="sel" id="qSource"><option value="">Any source</option></select>
+        </div>
+        <div class="qblock">
+          <label class="ql">Top traffic country</label>
+          <select class="sel" id="qCountry"><option value="">Any country</option></select>
+        </div>
+        <div class="qblock">
+          <label class="ql">Domain Authority (DA)</label>
+          <div class="budget-row">
+            <input class="inp" id="qMinDa" type="number" min="0" max="100" placeholder="Min">
+            <span class="budget-dash">—</span>
+            <input class="inp" id="qMaxDa" type="number" min="0" max="100" placeholder="Max">
+          </div>
+        </div>
+        <div class="qblock">
+          <label class="ql">Domain Rating (DR)</label>
+          <div class="budget-row">
+            <input class="inp" id="qMinDr" type="number" min="0" max="100" placeholder="Min">
+            <span class="budget-dash">—</span>
+            <input class="inp" id="qMaxDr" type="number" min="0" max="100" placeholder="Max">
+          </div>
+        </div>
+        <div class="qblock">
+          <label class="ql">Authority Score (AS)</label>
+          <div class="budget-row">
+            <input class="inp" id="qMinAs" type="number" min="0" max="100" placeholder="Min">
+            <span class="budget-dash">—</span>
+            <input class="inp" id="qMaxAs" type="number" min="0" max="100" placeholder="Max">
+          </div>
+        </div>
+        <div class="qblock">
+          <label class="ql">Min monthly traffic</label>
+          <input class="inp" id="qMinTraffic" type="number" min="0" placeholder="e.g. 10000">
+        </div>
+        <div class="qblock">
+          <label class="ql">Budget range (<span id="budgetCur">USD</span>)</label>
+          <div class="budget-row">
+            <input class="inp" id="qMinPrice" type="number" min="0" placeholder="Min">
+            <span class="budget-dash">—</span>
+            <input class="inp" id="qMaxPrice" type="number" min="0" placeholder="Max">
+          </div>
+          <div class="chips" style="margin-top:9px">
+            <button type="button" class="chipbtn" id="qFreeOnly" data-on="0">Free only</button>
+          </div>
+        </div>
+      </div>
+      <div class="query-actions">
+        <button class="btn btn-accent" id="qRun">Show matches →</button>
+        <button class="btn btn-ghost" id="qReset">Reset</button>
+        <span class="qcount" id="qCount"></span>
+      </div>
+    </div>
+
+    <div id="findResults" hidden>
+      <div class="stats" id="findStats"></div>
+      <div class="tablewrap glass">
+        <div class="scroll tall"><table><thead><tr id="findHead"></tr></thead><tbody id="findRows"></tbody></table></div>
+        <div class="empty" id="findEmpty" hidden><div class="big">No matches</div><div>Try loosening a filter.</div></div>
+      </div>
+      <div class="pagerbar">
+        <div class="pager" id="findPager"></div>
+        <div class="pagesize" id="findPageSize"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DETAILED DATA TAB ============ -->
+  <section id="viewAll" hidden>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input class="inp" id="aKeyword" type="search" placeholder="Search client, website, source…">
+      </div>
+      <select class="sel" id="aCategory"><option value="">All categories</option></select>
+      <select class="sel" id="aPlacement"><option value="">All placements</option></select>
+      <select class="sel" id="aDofollow"><option value="">All follow</option><option value="Do-Follow">Do-Follow</option><option value="No-Follow">No-Follow</option></select>
+      <select class="sel" id="aFreePaid"><option value="">Free &amp; Paid</option><option>Free</option><option>Paid</option></select>
+      <select class="sel" id="aDeal"><option value="">Direct &amp; Broker</option><option>Direct</option><option>Broker</option></select>
+      <select class="sel" id="aCountry"><option value="">All countries</option></select>
+      <button class="btn btn-ghost btn-sm" id="aClear">Clear</button>
+    </div>
+    <div class="stats" id="allStats"></div>
+    <div class="tablewrap glass">
+      <div class="scroll tall"><table><thead><tr id="allHead"></tr></thead><tbody id="allRows"></tbody></table></div>
+      <div class="empty" id="allEmpty" hidden><div class="big">No records match</div><div>Try clearing the filters.</div></div>
+    </div>
+    <div class="pager" id="allPager"></div>
+  </section>
+
+  <!-- ============ PAYMENTS TAB (vendor ledger) ============ -->
+  <section id="viewPay" hidden>
+    <div class="payhead">
+      <div>
+        <div class="eyebrow">// vendor ledger</div>
+        <h2 class="payh2">Guest-blogger payments</h2>
+        <p class="lead" id="payLead">Every invoice paid to a vendor for a published post — amounts, taxes, payment mode and the client it was billed to. Reports update with the filters below.</p>
+      </div>
+      <div class="payhead-actions">
+        <button class="btn btn-accent btn-sm" id="payAddBtn" hidden>+ Add payment</button>
+        <button class="btn btn-primary btn-sm" id="paySyncBtn" hidden>⟳ Update data</button>
+        <button class="btn btn-ghost btn-sm" id="payExportBtn" hidden>Export ledger ↓</button>
+      </div>
+    </div>
+
+    <!-- Reports dashboard -->
+    <div class="dash">
+      <div class="kpis" id="payKpis"></div>
+      <div class="breakdowns" id="payBreakdowns"></div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input class="inp" id="pKeyword" type="search" placeholder="Search vendor, website, invoice, client…">
+      </div>
+      <select class="sel" id="pCustomer"><option value="">All clients</option></select>
+      <select class="sel" id="pMode"><option value="">All modes</option></select>
+      <select class="sel" id="pCurrency"><option value="">All currencies</option></select>
+      <select class="sel" id="pStatus"><option value="">Paid &amp; Pending</option><option>Paid</option><option>Pending</option></select>
+      <select class="sel" id="pSettled"><option value="">All settlements</option><option value="settled">Settled JWC/AM</option><option value="unsettled">Unsettled</option></select>
+      <div class="daterange">
+        <span class="dr-k">Paid</span>
+        <input class="inp" id="pFrom" type="date" title="Paid on / after">
+        <span class="budget-dash">—</span>
+        <input class="inp" id="pTo" type="date" title="Paid on / before">
+      </div>
+      <button class="btn btn-ghost btn-sm" id="pClear">Clear</button>
+    </div>
+
+    <div class="stats" id="payStats"></div>
+    <div class="tablewrap glass">
+      <div class="scroll tall"><table><thead><tr id="payHead"></tr></thead><tbody id="payRows"></tbody></table></div>
+      <div class="empty" id="payEmpty" hidden><div class="big">No payments match</div><div>Try clearing the filters.</div></div>
+    </div>
+    <div class="pagerbar">
+      <div class="pager" id="payPager"></div>
+      <div class="pagesize" id="payPageSize"></div>
+    </div>
+    <p class="inline-hint" id="payEditHint" hidden>Tip: click any underlined cell to edit it in place, or press <b>Edit</b> to open the full record.</p>
+  </section>
+</div>
+
+<!-- PAYMENT RECORD — unified "main update" form (reached from add, row edit, inline expand) -->
+<div class="overlay" id="payOverlay" hidden>
+  <form class="modal glass wide" id="payForm">
+    <h2 id="payMTitle">Payment</h2>
+    <p class="msub" id="payMSub">Update any field — this is the single record for this invoice.</p>
+
+    <div class="formsec">
+      <div class="formsec-t">Vendor &amp; contact</div>
+      <div class="grid">
+        <div class="f full"><label for="p_vendorName">Vendor name *</label><input class="inp" id="p_vendorName" data-k="vendorName" placeholder="Guest blogger / agency"></div>
+        <div class="f"><label for="p_email">Email</label><input class="inp" id="p_email" data-k="email" type="email"></div>
+        <div class="f"><label for="p_mobile">Mobile</label><input class="inp" id="p_mobile" data-k="mobile"></div>
+        <div class="f full"><label for="p_website">Publishing website / live URL</label><input class="inp" id="p_website" data-k="website" placeholder="https://site.com/post"></div>
+        <div class="f full"><label for="p_taxId">PAN / GST id</label><input class="inp" id="p_taxId" data-k="taxId"></div>
+      </div>
+    </div>
+
+    <div class="formsec">
+      <div class="formsec-t">Payment methods</div>
+      <div class="grid">
+        <div class="f"><label for="p_upiId">UPI id</label><input class="inp" id="p_upiId" data-k="upiId"></div>
+        <div class="f"><label for="p_paypalId">PayPal id (international)</label><input class="inp" id="p_paypalId" data-k="paypalId"></div>
+        <div class="f"><label for="p_bankAccount">Bank account no.</label><input class="inp" id="p_bankAccount" data-k="bankAccount"></div>
+        <div class="f"><label for="p_bankIfsc">Bank IFSC</label><input class="inp" id="p_bankIfsc" data-k="bankIfsc"></div>
+      </div>
+    </div>
+
+    <div class="formsec">
+      <div class="formsec-t">Invoice &amp; amounts</div>
+      <div class="grid">
+        <div class="f"><label for="p_invoiceNo">Invoice no.</label><input class="inp" id="p_invoiceNo" data-k="invoiceNo"></div>
+        <div class="f"><label for="p_invoiceDate">Invoice date</label><input class="inp" id="p_invoiceDate" data-k="invoiceDate" type="date"></div>
+        <div class="f"><label for="p_amountChargedRaw">Amount charged (as billed)</label><input class="inp" id="p_amountChargedRaw" data-k="amountChargedRaw" placeholder="e.g. $50 or Rs. 7,000"></div>
+        <div class="f"><label for="p_amountValue">Amount value</label><input class="inp" id="p_amountValue" data-k="amountValue" type="number" step="0.01" min="0"></div>
+        <div class="f"><label for="p_amountCurrency">Currency</label>
+          <select class="sel" id="p_amountCurrency" data-k="amountCurrency"><option value="">—</option><option>USD</option><option>INR</option><option>GBP</option><option>EUR</option><option>AED</option></select>
+        </div>
+        <div class="f"><label for="p_basicInr">Basic amount (₹)</label><input class="inp" id="p_basicInr" data-k="basicInr" type="number" step="0.01" min="0"></div>
+        <div class="f"><label for="p_gstInr">GST (₹)</label><input class="inp" id="p_gstInr" data-k="gstInr" type="number" step="0.01" min="0"></div>
+        <div class="f"><label for="p_totalInr">Total (₹)</label><input class="inp" id="p_totalInr" data-k="totalInr" type="number" step="0.01" min="0"></div>
+        <div class="f"><label for="p_tdsInr">TDS @2% (₹)</label><input class="inp" id="p_tdsInr" data-k="tdsInr" type="number" step="0.01" min="0"></div>
+        <div class="f"><label for="p_payableInr">Payable (₹)</label><input class="inp" id="p_payableInr" data-k="payableInr" type="number" step="0.01" min="0"></div>
+      </div>
+    </div>
+
+    <div class="formsec">
+      <div class="formsec-t">Payment</div>
+      <div class="grid">
+        <div class="f"><label for="p_paymentDate">Payment date</label><input class="inp" id="p_paymentDate" data-k="paymentDate" type="date"></div>
+        <div class="f"><label for="p_paymentMode">Payment mode</label><input class="inp" id="p_paymentMode" data-k="paymentMode" list="dl_paymode"></div>
+        <div class="f"><label for="p_paymentStatus">Status</label>
+          <select class="sel" id="p_paymentStatus" data-k="paymentStatus"><option>Paid</option><option>Pending</option></select>
+        </div>
+        <div class="f full"><label for="p_comments">Comments</label><input class="inp" id="p_comments" data-k="comments"></div>
+      </div>
+    </div>
+
+    <div class="formsec">
+      <div class="formsec-t">Customer &amp; settlement</div>
+      <div class="grid">
+        <div class="f"><label for="p_customer">For customer (client)</label><input class="inp" id="p_customer" data-k="customer" list="dl_customer"></div>
+        <div class="f"><label for="p_chargedToCustomer">Charged to customer?</label><input class="inp" id="p_chargedToCustomer" data-k="chargedToCustomer"></div>
+        <div class="f"><label for="p_customerInvoiceDate">Customer invoicing date</label><input class="inp" id="p_customerInvoiceDate" data-k="customerInvoiceDate" type="date"></div>
+        <div class="f"><label for="p_settledJwcAm">Settled (JWC &amp; AM)</label><input class="inp" id="p_settledJwcAm" data-k="settledJwcAm" placeholder="date / note"></div>
+        <div class="f"><label for="p_tdsPaidOn">TDS paid on</label><input class="inp" id="p_tdsPaidOn" data-k="tdsPaidOn" type="date"></div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-accent" type="submit" id="paySave">Save payment</button>
+      <button class="btn btn-ghost" type="button" id="payCancel">Cancel</button>
+      <div class="spacer"></div>
+      <span class="readonly-note" id="payRoNote" hidden>View only</span>
+      <button class="btn btn-danger" type="button" id="payDelete" hidden>Delete</button>
+    </div>
+  </form>
+</div>
+
+<datalist id="dl_customer"></datalist>
+<datalist id="dl_paymode"></datalist>
+
+<!-- UPDATE DATA — in-portal import / sync + rectify facility -->
+<div class="overlay" id="paySyncOverlay" hidden>
+  <div class="modal glass wide" id="paySync">
+    <h2>Update ledger data</h2>
+    <p class="msub">Feed the accounts sheet in, refresh stale rows and clean messy values — all from here.</p>
+
+    <div class="formsec">
+      <div class="formsec-t">1 · Feed data in</div>
+      <p class="wizhelp">Re-import the vendor-payment sheet. Rows are matched by their sheet number, so existing rows are refreshed from the file and new rows are added — payments you added inside the portal are left untouched.</p>
+      <div class="syncsource">
+        <label class="syncopt"><input type="radio" name="syncSrc" id="syncSrcBundled" value="bundled" checked>
+          <span><b>Bundled sheet</b><small id="syncBundledName">Justwords Guest Blogger Payment — 2022</small></span></label>
+        <label class="syncopt"><input type="radio" name="syncSrc" value="upload">
+          <span><b>Upload a CSV export</b><small>A fresh export from Google Sheets</small></span></label>
+      </div>
+      <div class="syncupload" id="syncUploadRow" hidden>
+        <input class="inp" id="syncFile" type="file" accept=".csv,text/csv">
+        <span class="syncfilemeta" id="syncFileMeta"></span>
+      </div>
+      <div class="syncmode">
+        <label class="syncopt"><input type="radio" name="syncMode" id="syncModeUpsert" value="upsert" checked>
+          <span><b>Merge &amp; refresh</b><small>Update matched rows, add new ones (recommended)</small></span></label>
+        <label class="syncopt syncopt-warn"><input type="radio" name="syncMode" value="replace">
+          <span><b>Replace everything</b><small>Wipe the ledger and load the file fresh — discards in-portal rows</small></span></label>
+      </div>
+      <div class="syncactions">
+        <button class="btn btn-ghost btn-sm" id="syncPreview" type="button">Preview changes</button>
+        <button class="btn btn-accent btn-sm" id="syncApply" type="button" disabled>Apply import</button>
+      </div>
+      <div class="syncresult" id="syncImportResult" hidden></div>
+    </div>
+
+    <div class="formsec">
+      <div class="formsec-t">2 · Rectify what's already here</div>
+      <p class="wizhelp">Re-run the cleaners over every stored row: re-parse amounts into value + currency, re-standardise dates to ISO, canonicalise payment modes and drop placeholder PANs. Safe to run anytime — clean rows are left as-is.</p>
+      <div class="syncactions">
+        <button class="btn btn-ghost btn-sm" id="rectPreview" type="button">Preview clean-up</button>
+        <button class="btn btn-primary btn-sm" id="rectApply" type="button">Rectify now</button>
+      </div>
+      <div class="syncresult" id="syncRectResult" hidden></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="syncClose">Done</button>
+      <div class="spacer"></div>
+      <span class="syncbusy" id="syncBusy" hidden>Working…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT WIZARD (3 steps — no outreach workflow) -->
+<div class="overlay" id="overlay" hidden>
+  <form class="modal glass" id="recForm">
+    <h2 id="mTitle">Add link</h2>
+    <p class="msub" id="mSub">Fill a few fields — we'll reveal the rest step by step.</p>
+
+    <div class="steps" id="steps">
+      <div class="step cur"></div><div class="step"></div><div class="step"></div>
+    </div>
+    <div class="steplabels" id="stepLabels">
+      <span class="cur">Essentials</span><span>Metrics</span><span>Pricing &amp; contact</span>
+    </div>
+
+    <!-- STEP 1: Essentials -->
+    <div class="wizstep act" data-step="0">
+      <p class="wiztitle">The essentials</p>
+      <p class="wizhelp">What the site is and the kind of link it offers.</p>
+      <div class="grid">
+        <div class="f full"><label for="f_name">Name / Website *</label><input class="inp" id="f_name" data-k="name" placeholder="https://example.com or site name"></div>
+        <div class="f full"><label for="f_website">Website URL</label><input class="inp" id="f_website" data-k="website" placeholder="https://example.com"></div>
+        <div class="f"><label for="f_category">Category</label><input class="inp" id="f_category" data-k="category" list="dl_category" placeholder="e.g. Technology"></div>
+        <div class="f"><label for="f_placement">Link type (placement)</label><input class="inp" id="f_placement" data-k="placementType" list="dl_placement" placeholder="e.g. Guest Post"></div>
+        <div class="f"><label for="f_dofollow">Do-Follow / No-Follow</label>
+          <select class="sel" id="f_dofollow" data-k="dofollow"><option value="">—</option><option>Do-Follow</option><option>No-Follow</option></select>
+        </div>
+        <div class="f"><label for="f_freePaid">Free / Paid</label>
+          <select class="sel" id="f_freePaid" data-k="freePaid"><option value="">—</option><option>Free</option><option>Paid</option></select>
+        </div>
+        <div class="f"><label for="f_deal">Direct / Broker</label>
+          <select class="sel" id="f_deal" data-k="dealType"><option value="">—</option><option>Direct</option><option>Broker</option></select>
+        </div>
+        <div class="f"><label for="f_source">Source</label><input class="inp" id="f_source" data-k="source" list="dl_source" placeholder="Where it came from"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Metrics -->
+    <div class="wizstep" data-step="1">
+      <p class="wiztitle">Authority &amp; traffic</p>
+      <p class="wizhelp">Exact numbers only — no shorthand like 500k.</p>
+      <div class="grid">
+        <div class="f"><label for="f_da">Domain Authority (DA)</label><input class="inp" id="f_da" data-k="da" type="number" min="0" max="100"></div>
+        <div class="f"><label for="f_dr">Domain Rating (DR)</label><input class="inp" id="f_dr" data-k="dr" type="number" min="0" max="100"></div>
+        <div class="f"><label for="f_as">Authority Score</label><input class="inp" id="f_as" data-k="authorityScore" type="number" min="0" max="100"></div>
+        <div class="f"><label for="f_ss">Spam score (%)</label><input class="inp" id="f_ss" data-k="spamScore" type="number" min="0" max="100"></div>
+        <div class="f"><label for="f_semrush">Semrush traffic (exact)</label><input class="inp" id="f_semrush" data-k="semrushTraffic" type="number" min="0" placeholder="e.g. 120000"></div>
+        <div class="f"><label for="f_ahrefs">Ahrefs traffic (exact)</label><input class="inp" id="f_ahrefs" data-k="ahrefsTraffic" type="number" min="0" placeholder="e.g. 2200000"></div>
+        <div class="f full"><label for="f_country">Top traffic country</label><input class="inp" id="f_country" data-k="country" list="dl_country" placeholder="e.g. India"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Pricing & contact -->
+    <div class="wizstep" data-step="2">
+      <p class="wiztitle">Pricing &amp; contact</p>
+      <p class="wizhelp">What the vendor asked, when, and how to reach them.</p>
+      <div class="grid">
+        <div class="f"><label for="f_price">Price asked by vendor</label><input class="inp" id="f_price" data-k="priceValue" type="number" min="0" placeholder="e.g. 100"></div>
+        <div class="f"><label for="f_cur">Currency</label>
+          <select class="sel" id="f_cur" data-k="priceCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>AED</option></select>
+        </div>
+        <div class="f"><label for="f_quoteDate">Date of price quote</label><input class="inp" id="f_quoteDate" data-k="priceQuoteDate" type="date"></div>
+        <div class="f"><label for="f_contact">Contact number</label><input class="inp" id="f_contact" data-k="contact" placeholder="+1 …"></div>
+        <div class="f full"><label for="f_email">Contact email</label><input class="inp" id="f_email" data-k="email" type="email" placeholder="editor@example.com"></div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="wizBack" hidden>‹ Back</button>
+      <button class="btn btn-primary" type="button" id="wizNext">Next ›</button>
+      <button class="btn btn-accent" type="submit" id="wizSave" hidden>Save link</button>
+      <button class="btn btn-ghost" type="button" id="wizCancel">Cancel</button>
+      <div class="spacer"></div>
+      <span class="readonly-note" id="roNote" hidden>View only</span>
+      <a class="btn btn-ghost btn-sm" id="wizOpen" hidden target="_blank" rel="noopener">Open detail ↗</a>
+      <button class="btn btn-danger" type="button" id="wizDelete" hidden>Delete</button>
+    </div>
+  </form>
+</div>
+
+<datalist id="dl_category"></datalist>
+<datalist id="dl_country"></datalist>
+<datalist id="dl_placement"></datalist>
+<datalist id="dl_source"></datalist>
+<div id="toasts"></div>
+
+<script src="/app.js"></script>
+<script src="/payments.js"></script>
+</body>
+</html>

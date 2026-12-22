@@ -1,0 +1,31 @@
+# Render blueprint — deploy with "New + → Blueprint" pointed at this repo,
+# or configure a Web Service manually with the same build/start commands.
+services:
+  - type: web
+    name: outreach-studio
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      # Pin Node so better-sqlite3 installs a matching prebuilt binary
+      # (must satisfy package.json "engines": ">=20 <25").
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      # Stable secret so users are not logged out on every restart/redeploy.
+      - key: JWT_SECRET
+        generateValue: true
+      # --- Optional: persist the SQLite DB across redeploys -------------------
+      # Render disks require a paid instance and are not available on "free".
+      # To keep data (otherwise it re-seeds from the bundled files on each
+      # deploy), switch `plan` to a paid tier, uncomment the disk below, and
+      # add an env var DB_PATH=/data/outreach.db.
+      # - key: DB_PATH
+      #   value: /data/outreach.db
+    # disk:
+    #   name: data
+    #   mountPath: /data
+    #   sizeGB: 1
