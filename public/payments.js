@@ -34,30 +34,19 @@ function convLabel(inr) {
 }
 
 /* ========================= columns ========================= */
-// edit: inline editor type. 'modal' opens the full record. link:'ext' = outbound.
+// A tight, readable set of columns — Vendor first. Every other field lives in
+// the full record, opened by clicking the row. Keeping the table narrow (and
+// not 20-plus columns wide) is the core UX fix.
 var COLS = [
-  { k: 'serial', label: '#', sortable: true, num: true },
-  { k: 'vendorName', label: 'Vendor', sortable: true, open: true },
-  { k: 'customer', label: 'Client', sortable: true, edit: 'text' },
-  { k: 'website', label: 'Published URL', link: 'ext' },
-  { k: 'invoiceNo', label: 'Invoice', sortable: true, edit: 'text' },
-  { k: 'invoiceDate', label: 'Inv date', sortable: true, edit: 'date', date: true },
-  { k: 'amountChargedRaw', label: 'Charged', edit: 'text' },
-  { k: 'amountCurrency', label: 'Cur', sortable: true, edit: 'cur' },
-  { k: 'basicInr', label: 'Basic ₹', sortable: true, num: true, edit: 'num', inr: true },
-  { k: 'gstInr', label: 'GST ₹', sortable: true, num: true, edit: 'num', inr: true },
-  { k: 'totalInr', label: 'Total ₹', sortable: true, num: true, edit: 'num', inr: true },
-  { k: 'tdsInr', label: 'TDS ₹', sortable: true, num: true, edit: 'num', inr: true },
-  { k: 'payableInr', label: 'Payable ₹', sortable: true, num: true, edit: 'num', inr: true },
-  { k: 'paymentDate', label: 'Paid on', sortable: true, edit: 'date', date: true },
-  { k: 'paymentMode', label: 'Mode', sortable: true, edit: 'mode' },
-  { k: 'paymentStatus', label: 'Status', sortable: true, chip: true, edit: 'status' },
-  { k: 'settledJwcAm', label: 'Settled', sortable: true, edit: 'text' },
-  { k: 'tdsPaidOn', label: 'TDS paid', sortable: true, edit: 'date', date: true },
-  { k: 'email', label: 'Email', edit: 'text' },
-  { k: 'mobile', label: 'Mobile', edit: 'text' },
-  { k: 'taxId', label: 'PAN / GST', edit: 'text' },
-  { k: 'comments', label: 'Comments', edit: 'text' }
+  { k: 'vendorName', label: 'Vendor', sortable: true },
+  { k: 'customer', label: 'Client', sortable: true },
+  { k: 'invoiceNo', label: 'Invoice', sortable: true },
+  { k: 'invoiceDate', label: 'Inv date', sortable: true, date: true },
+  { k: 'amountChargedRaw', label: 'Charged' },
+  { k: 'payableInr', label: 'Payable ₹', sortable: true, num: true, inr: true },
+  { k: 'paymentDate', label: 'Paid on', sortable: true, date: true },
+  { k: 'paymentMode', label: 'Mode', sortable: true },
+  { k: 'paymentStatus', label: 'Status', sortable: true, chip: true }
 ];
 
 var CAP = {};
@@ -92,9 +81,6 @@ async function load() {
   renderReports(sum);
   renderHead(); renderRows(data.rows); renderStats(data); renderPager(data); renderPageSize(data);
 }
-var reportT;
-function scheduleReportRefresh() { clearTimeout(reportT); reportT = setTimeout(function () { api('/api/payments/summary?' + params()).then(renderReports).catch(function () {}); }, 500); }
-
 /* ========================= reports ========================= */
 function kpi(k, val, sub, accent) {
   var d = el('div', 'kpi' + (accent ? ' lead' : ''));
@@ -103,78 +89,17 @@ function kpi(k, val, sub, accent) {
   if (sub) d.appendChild(el('div', 'kpi-sub', sub));
   return d;
 }
-function card(title) { var c = el('div', 'bd'); c.appendChild(el('div', 'bd-t', title)); return c; }
-function splitBar(title, segs) {
-  var total = segs.reduce(function (a, s) { return a + (s.n || 0); }, 0) || 1;
-  var c = card(title);
-  var bar = el('div', 'bar');
-  segs.forEach(function (s) { var g = el('span', 'barseg ' + s.cls); g.style.width = ((s.n || 0) / total * 100) + '%'; g.title = s.label + ': ' + fmtInt(s.n); bar.appendChild(g); });
-  c.appendChild(bar);
-  var leg = el('div', 'legend');
-  segs.forEach(function (s) {
-    var it = el('span', 'leg'); it.appendChild(el('i', 'dot ' + s.cls));
-    it.appendChild(el('span', 'leg-l', s.label));
-    it.appendChild(el('span', 'leg-n', fmtInt(s.n) + ' · ' + Math.round((s.n || 0) / total * 100) + '%'));
-    leg.appendChild(it);
-  });
-  c.appendChild(leg); return c;
-}
-function listCard(title, items, opts) {
-  opts = opts || {};
-  var c = card(title);
-  var vals = items.map(function (it) { return opts.money ? (it.sumInr || 0) : (it.n || 0); });
-  var max = vals.reduce(function (a, v) { return Math.max(a, v); }, 1);
-  var wrap = el('div', 'toplist');
-  if (!items.length) wrap.appendChild(el('div', 'toplist-empty', 'No data for this filter'));
-  items.forEach(function (it, i) {
-    var row = el('div', 'tl-row');
-    var lab = el('span', 'tl-l', it.v || '—'); lab.title = it.v || '';
-    if (opts.onClick) { lab.style.cursor = 'pointer'; lab.classList.add('tl-click'); lab.addEventListener('click', function () { opts.onClick(it.v); }); }
-    row.appendChild(lab);
-    var track = el('span', 'tl-track'); var fill = el('span', 'tl-fill'); fill.style.width = (vals[i] / max * 100) + '%'; track.appendChild(fill); row.appendChild(track);
-    row.appendChild(el('span', 'tl-n', opts.money ? fmtInr(it.sumInr) : fmtInt(it.n)));
-    wrap.appendChild(row);
-  });
-  c.appendChild(wrap); return c;
-}
-function amountsCard(s) {
-  var c = card('Amounts (₹) · this view');
-  var row = el('div', 'trio moneygrid');
-  [['Basic', s.sumBasic], ['GST', s.sumGst], ['TDS', s.sumTds], ['Total', s.sumTotal]].forEach(function (p) {
-    var cell = el('div', 'trio-c');
-    cell.appendChild(el('div', 'trio-v', fmtInt(p[1])));
-    cell.appendChild(el('div', 'trio-k', p[0]));
-    row.appendChild(cell);
-  });
-  c.appendChild(row); return c;
-}
 
+// Just the headline KPI row — the long stack of breakdown cards was the main
+// thing making this tab feel endless. Drill-downs live in the filter toolbar.
 function renderReports(s) {
-  var kp = $('#payKpis'); kp.innerHTML = '';
+  var kp = $('#payKpis'); if (!kp) return; kp.innerHTML = '';
   kp.appendChild(kpi('Total payable', fmtInr(s.sumPayable), convLabel(s.sumPayable) || 'net to vendors', true));
   kp.appendChild(kpi('Invoices', fmtInt(s.total)));
   kp.appendChild(kpi('Vendors', fmtInt(s.vendors)));
   kp.appendChild(kpi('Clients', fmtInt(s.customers)));
   kp.appendChild(kpi('Pending', fmtInt(s.pending), s.pending ? 'awaiting payment' : 'all paid'));
   kp.appendChild(kpi('Unsettled', fmtInt(s.unsettled), 'JWC / AM'));
-
-  var bd = $('#payBreakdowns'); bd.innerHTML = '';
-  bd.appendChild(amountsCard(s));
-  bd.appendChild(splitBar('Payment status', [
-    { label: 'Paid', n: s.paid, cls: 'g' }, { label: 'Pending', n: s.pending, cls: 'a' }
-  ]));
-  bd.appendChild(splitBar('Settlement (JWC & AM)', [
-    { label: 'Settled', n: s.settled, cls: 'b' }, { label: 'Unsettled', n: s.unsettled, cls: 'r' }
-  ]));
-  bd.appendChild(splitBar('TDS deposited', [
-    { label: 'Deposited', n: s.tdsPaid, cls: 'g' }, { label: 'Pending', n: s.tdsPending, cls: 'a' }
-  ]));
-  bd.appendChild(listCard('By payment mode', s.byMode || [], { money: true, onClick: function (v) { $('#pMode').value = v; applyFilters(); } }));
-  bd.appendChild(listCard('Top clients by spend', s.byCustomer || [], { money: true, onClick: function (v) { $('#pCustomer').value = v; applyFilters(); } }));
-  bd.appendChild(listCard('Top vendors by spend', s.topVendors || [], { money: true }));
-  bd.appendChild(listCard('Payable by invoice year (₹)', s.byInvoiceYear || [], { money: true }));
-  bd.appendChild(listCard('Payable by month (₹)', s.byMonth || [], { money: true }));
-  bd.appendChild(listCard('Unpaid aging — outstanding (₹)', s.aging || [], { money: true }));
 }
 
 /* ========================= table ========================= */
@@ -223,83 +148,33 @@ function statusChip(v) {
   return el('span', 'chip mut', v || '—');
 }
 
-// Fill a <td> with the normal (non-editing) content for a column.
+// Fill a <td> with plain, read-only content. Editing is done by clicking the
+// row to open the full record — no inline per-cell editing.
 function paintCell(td, c, r) {
   td.innerHTML = '';
   td.className = c.num ? 'num' : '';
-  if (c.open) {
-    var a = el('a', 'wlink'); a.href = '#'; a.textContent = r.vendorName || '—';
-    a.title = 'Open full record'; a.addEventListener('click', function (e) { e.preventDefault(); openModal(r.id); });
-    td.appendChild(a); return;
-  }
-  if (c.link === 'ext') {
-    var w = r.website || '';
-    if (/^https?:\/\//i.test(w)) {
-      var l = el('a', 'wlink'); l.href = w; l.target = '_blank'; l.rel = 'noopener';
-      l.textContent = w.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); l.style.maxWidth = '240px';
-      td.appendChild(l);
-    } else td.textContent = w || '—';
-    return;
-  }
-  if (c.chip) { td.appendChild(statusChip(r[c.k])); markEditable(td, c, r); return; }
+  if (c.chip) { td.appendChild(statusChip(r[c.k])); return; }
   var val;
   if (c.inr) val = r[c.k] == null ? '—' : fmtInr(r[c.k]);
   else if (c.date) val = fmtDate(r[c.k]);
   else if (c.num) val = r[c.k] == null ? '—' : fmtInt(r[c.k]);
   else val = (r[c.k] == null || r[c.k] === '') ? '—' : String(r[c.k]);
   td.appendChild(document.createTextNode(val));
-  markEditable(td, c, r);
-}
-function markEditable(td, c, r) {
-  if (!c.edit || !canEdit()) return;
-  td.classList.add('editable');
-  td.title = 'Click to edit';
-  td.addEventListener('click', function (e) {
-    if (td.querySelector('input,select')) return;
-    enterEdit(td, c, r);
-  });
-}
-
-function enterEdit(td, c, r) {
-  var orig = r[c.k] == null ? '' : String(r[c.k]);
-  var field;
-  if (c.edit === 'status') { field = el('select', 'inp celledit'); ['Paid', 'Pending'].forEach(function (o) { field.appendChild(new Option(o, o)); }); field.value = /pending/i.test(orig) ? 'Pending' : 'Paid'; }
-  else if (c.edit === 'cur') { field = el('select', 'inp celledit'); ['', 'USD', 'INR', 'GBP', 'EUR', 'AED'].forEach(function (o) { field.appendChild(new Option(o || '—', o)); }); field.value = orig.toUpperCase(); }
-  else if (c.edit === 'mode') { field = el('input', 'inp celledit'); field.setAttribute('list', 'dl_paymode'); field.value = orig; }
-  else if (c.edit === 'num') { field = el('input', 'inp celledit'); field.type = 'number'; field.step = '0.01'; field.value = orig; }
-  else { field = el('input', 'inp celledit'); field.value = orig; } // text + date(as text to preserve non-ISO)
-  td.innerHTML = ''; td.appendChild(field);
-  field.focus(); if (field.select) field.select();
-  var done = false;
-  function finish(save) {
-    if (done) return; done = true;
-    if (save && field.value !== orig) commit(c, r, field.value, td);
-    else paintCell(td, c, r);
-  }
-  field.addEventListener('blur', function () { finish(true); });
-  field.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-  });
-}
-function commit(c, r, val, td) {
-  var body = {}; body[c.k] = val;
-  api('/api/payments/' + r.id, { method: 'PUT', body: JSON.stringify(body) })
-    .then(function (upd) { for (var k in upd) r[k] = upd[k]; paintCell(td, c, r); toast('Saved'); scheduleReportRefresh(); })
-    .catch(function (e) { toast(e.status === 403 ? 'Your role cannot edit' : 'Could not save', 'bad'); paintCell(td, c, r); });
 }
 
 function renderRows(rows) {
   var tb = $('#payRows'); tb.innerHTML = '';
   $('#payEmpty').hidden = rows.length > 0;
-  $('#payEditHint').hidden = !(rows.length && canEdit());
+  $('#payEditHint').hidden = !rows.length;
   rows.forEach(function (r) {
-    var tr = el('tr');
+    var tr = el('tr', 'clickrow');
     COLS.forEach(function (c) { var td = el('td'); paintCell(td, c, r); tr.appendChild(td); });
     var tdE = el('td', 'num');
     var b = el('button', 'row-edit', canEdit() ? 'Edit' : 'View');
-    b.addEventListener('click', function () { openModal(r.id); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); openModal(r.id); });
     tdE.appendChild(b); tr.appendChild(tdE);
+    // Click anywhere on the row to open the full record.
+    tr.addEventListener('click', function (e) { if (e.target.closest('a,button,input,select')) return; openModal(r.id); });
     tb.appendChild(tr);
   });
 }

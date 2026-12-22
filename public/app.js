@@ -190,70 +190,20 @@ function clearColFilters(v) {
   });
 }
 
-// Paint one <td> with its normal (non-editing) content, then — for an editable
-// column when the role allows — make it click-to-edit in place. This is the
-// records-side of the "update from any point" flow: a quick single-field save
-// that writes to the same record the full wizard opens.
+// Paint one <td> with its content. Editing is done by clicking the row to open
+// the full "main update" wizard — there is no inline per-cell editing.
 function paintRecCell(td, c, r, v) {
   td.innerHTML = '';
   td.className = c.num ? 'num' : '';
   if (c.cell) td.appendChild(c.cell(r));
   else td.appendChild(document.createTextNode(c.text ? c.text(r) : (r[c.k] == null ? '—' : String(r[c.k]))));
-  if (c.edit && CAP.update) {
-    td.classList.add('editable');
-    td.title = 'Click to edit';
-    td.addEventListener('click', function () {
-      if (td.querySelector('input,select')) return;
-      enterRecEdit(td, c, r, v);
-    });
-  }
-}
-
-function enterRecEdit(td, c, r, v) {
-  var orig = r[c.k] == null ? '' : String(r[c.k]);
-  var field;
-  if (c.edit === 'select') {
-    field = el('select', 'inp celledit');
-    (c.opts || ['']).forEach(function (o) { field.appendChild(new Option(o || '—', o)); });
-    field.value = orig;
-  } else if (c.edit === 'num') {
-    field = el('input', 'inp celledit'); field.type = 'number'; field.value = orig;
-  } else {
-    field = el('input', 'inp celledit'); field.value = orig;
-  }
-  td.innerHTML = ''; td.appendChild(field);
-  field.focus(); if (field.select) field.select();
-  var done = false;
-  function finish(save) {
-    if (done) return; done = true;
-    if (save && field.value !== orig) commitRec(c, r, field.value, td, v);
-    else paintRecCell(td, c, r, v);
-  }
-  field.addEventListener('blur', function () { finish(true); });
-  field.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-  });
-}
-
-var recRefreshT;
-function scheduleSummaryRefresh() {
-  clearTimeout(recRefreshT);
-  recRefreshT = setTimeout(function () { loadSummary(); loadMeta().catch(function () {}); }, 600);
-}
-
-function commitRec(c, r, val, td, v) {
-  var body = {}; body[c.k] = val;
-  api('/api/records/' + r.id, { method: 'PUT', body: JSON.stringify(body) })
-    .then(function (upd) { for (var k in upd) r[k] = upd[k]; paintRecCell(td, c, r, v); toast('Saved'); scheduleSummaryRefresh(); })
-    .catch(function (e) { toast(e.status === 403 ? 'Your role cannot edit' : 'Could not save', 'bad'); paintRecCell(td, c, r, v); });
 }
 
 function renderRows(v, rows) {
   var tb = $(v.rows); tb.innerHTML = '';
   $(v.empty).hidden = rows.length > 0;
   rows.forEach(function (r) {
-    var tr = el('tr');
+    var tr = el('tr', 'clickrow');
     COLS.forEach(function (c) {
       var td = el('td');
       paintRecCell(td, c, r, v);
@@ -261,9 +211,11 @@ function renderRows(v, rows) {
     });
     if (canEditRows()) {
       var tdE = el('td', 'num'); var b = el('button', 'row-edit', CAP.update ? 'Edit' : 'View');
-      b.addEventListener('click', function () { openEdit(r); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); openEdit(r); });
       tdE.appendChild(b); tr.appendChild(tdE);
     }
+    // Click anywhere on the row to open the record; real links/buttons keep their own action.
+    tr.addEventListener('click', function (e) { if (e.target.closest('a,button,input,select')) return; openEdit(r); });
     tb.appendChild(tr);
   });
 }
@@ -376,9 +328,9 @@ function listCard(title, items) {
 }
 
 function renderDashboard(s) {
-  var kpis = $('#kpis'); kpis.innerHTML = ''; kpis.hidden = true;
-
-  var bd = $('#breakdowns'); bd.innerHTML = '';
+  var bd = $('#breakdowns'); if (!bd) return;   // home summary cards removed
+  var kpis = $('#kpis'); if (kpis) { kpis.innerHTML = ''; kpis.hidden = true; }
+  bd.innerHTML = '';
   bd.appendChild(kpiCard('Total links', fmtInt(s.totalSites), 'websites on file', true));
   bd.appendChild(trioCard('Authority (average)', [
     { k: 'DA', v: s.avgDa || '—' }, { k: 'DR', v: s.avgDr || '—' }, { k: 'Auth Score', v: s.avgAs || '—' }
