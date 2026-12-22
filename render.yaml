@@ -1,23 +1,27 @@
-# Render blueprint — deploy with "New + → Blueprint" pointed at this repo,
-# or configure a Web Service manually with the same build/start commands.
+# Render blueprint — deploy with "New + → Blueprint" pointed at this repo.
+# This service uses the Docker runtime and builds from the repo-root Dockerfile
+# (node:22-bookworm → npm install → node server.js). The Dockerfile pins Node
+# and gives better-sqlite3 a glibc base, so no NODE_VERSION pin is needed here.
 services:
   - type: web
     name: outreach-studio
-    runtime: node
+    runtime: docker
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:
-      # Pin Node so better-sqlite3 installs a matching prebuilt binary
-      # (must satisfy package.json "engines": ">=20 <25").
-      - key: NODE_VERSION
-        value: 22.12.0
       - key: NODE_ENV
         value: production
       # Stable secret so users are not logged out on every restart/redeploy.
       - key: JWT_SECRET
         generateValue: true
+      # Seed-account passwords are public in seed/seed.js — override them here
+      # (and change them after first login) so the live instance isn't using
+      # the known defaults. Uncomment and set your own values.
+      # - key: SEED_ADMIN_PASS
+      #   sync: false
+      # - key: SEED_SUPERADMIN_PASS
+      #   sync: false
       # --- Optional: persist the SQLite DB across redeploys -------------------
       # Render disks require a paid instance and are not available on "free".
       # To keep data (otherwise it re-seeds from the bundled files on each
